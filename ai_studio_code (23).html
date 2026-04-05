@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha-no</title>
+    <style>
+        /* [ Reset & Base ] */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html { height: 100%; background-color: #FFFFFF; color: #0D0D0D; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        button { cursor: pointer; border: none; background: none; font-family: inherit; }
+        
+        /* [ Intro Landing Page ] */
+        #intro-page { display: flex; flex-direction: column; min-height: 100vh; padding: 0 24px; transition: opacity 0.4s ease; }
+        .intro-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .intro-logo { font-weight: 700; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+        .intro-nav button { font-size: 0.95rem; color: #40414F; margin-left: 20px; }
+        .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; max-width: 800px; margin: 0 auto; }
+        .hero h1 { font-size: 4rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 24px; color: #000000; }
+        .hero p { font-size: 1.25rem; color: #555; line-height: 1.6; margin-bottom: 40px; max-width: 600px; }
+        .start-btn { background-color: #000000; color: #FFFFFF; padding: 14px 28px; font-size: 1.1rem; border-radius: 8px; transition: background-color 0.2s ease; }
+        .start-btn:hover { background-color: #333333; }
+        .features { display: flex; gap: 40px; justify-content: center; margin-top: 80px; text-align: left; color: #555; font-size: 0.95rem; }
+        .feature-item h3 { color: #000; font-size: 1.05rem; margin-bottom: 8px; font-weight: 600; }
+
+        /* [ Chat Page ] */
+        #chat-page { display: none; flex-direction: column; height: 100vh; background-color: #FFFFFF; }
+        
+        /* Chat Header */
+        .chat-header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background-color: rgba(255, 255, 255, 0.9); backdrop-filter: blur(5px); border-bottom: 1px solid #E5E5E5; z-index: 10; }
+        .model-selector { font-size: 1.1rem; font-weight: 600; color: #333; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .clear-btn { font-size: 0.9rem; color: #666; padding: 8px 12px; border-radius: 6px; transition: background 0.2s; }
+        .clear-btn:hover { background: #F4F4F5; color: #000; }
+
+        /* Chat Area */
+        .chat-container { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; scroll-behavior: smooth; }
+        .message-row { width: 100%; max-width: 768px; margin-bottom: 30px; display: flex; flex-direction: column; }
+        
+        /* User Message */
+        .message-row.user { align-items: flex-end; }
+        .user-bubble { background-color: #F4F4F5; color: #0D0D0D; padding: 12px 20px; border-radius: 24px; font-size: 1rem; line-height: 1.5; max-width: 80%; word-wrap: break-word; }
+
+        /* AI Message */
+        .message-row.ai { align-items: flex-start; }
+        .ai-content-wrapper { display: flex; gap: 16px; max-width: 100%; }
+        .ai-avatar { width: 30px; height: 30px; border-radius: 50%; background-color: #10A37F; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .ai-avatar svg { width: 18px; height: 18px; fill: #FFFFFF; }
+        .ai-bubble { color: #0D0D0D; font-size: 1rem; line-height: 1.6; padding-top: 4px; word-wrap: break-word; flex: 1; }
+
+        /* Thinking Cursor (Blinking) */
+        .cursor { display: inline-block; width: 8px; height: 16px; background-color: #0D0D0D; animation: blink 1s step-end infinite; vertical-align: middle; margin-left: 2px; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Input Area */
+        .input-wrapper { display: flex; justify-content: center; padding: 20px; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #FFFFFF 20%); }
+        .input-container { width: 100%; max-width: 768px; position: relative; display: flex; align-items: flex-end; border: 1px solid #D1D5DB; border-radius: 24px; padding: 8px 16px; background-color: #FFFFFF; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: border-color 0.2s, box-shadow 0.2s; }
+        .input-container:focus-within { border-color: #A1A1AA; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        textarea { flex: 1; max-height: 200px; border: none; outline: none; resize: none; font-family: inherit; font-size: 1rem; padding: 10px 0; background: transparent; line-height: 1.5; overflow-y: hidden; }
+        textarea::placeholder { color: #8E8EA0; }
+        
+        .send-btn { background-color: #D1D5DB; color: #FFFFFF; width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-bottom: 6px; margin-left: 10px; transition: background-color 0.2s; }
+        .send-btn.active { background-color: #000000; }
+        .send-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+        /* SVG Icons */
+        .icon { width: 20px; height: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- [1] 완벽하게 속이는 랜딩 페이지 -->
+    <div id="intro-page">
+        <header class="intro-header">
+            <div class="intro-logo">
+                <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="none" stroke="#000" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#000"/></svg>
+                Alpha-no
+            </div>
+            <div class="intro-nav">
+                <button>Research</button>
+                <button>API</button>
+                <button>Log in</button>
+            </div>
+        </header>
+        <main class="hero">
+            <h1>Creating safe AGI that benefits all of humanity.</h1>
+            <p>Alpha-no는 방대한 지식과 고도의 추론 능력을 결합하여 인간의 가장 복잡한 문제들을 해결합니다. 지금 차세대 모델을 경험해 보세요.</p>
+            <button class="start-btn" onclick="startChat()">Try Alpha-no ↗</button>
+            
+            <div class="features">
+                <div class="feature-item">
+                    <h3>Advanced Reasoning</h3>
+                    <p>복잡한 논리 구조를 완벽하게 파악합니다.</p>
+                </div>
+                <div class="feature-item">
+                    <h3>Deep Context</h3>
+                    <p>문맥의 숨겨진 의미까지 분석하여 답변합니다.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- [2] 실제 채팅 페이지 -->
+    <div id="chat-page">
+        <div class="chat-header">
+            <div style="width: 80px;"></div> <!-- 정렬용 빈 공간 -->
+            <div class="model-selector">
+                Alpha-no 4.5
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <button class="clear-btn" onclick="clearHistory()">Clear Chat</button>
+        </div>
+        
+        <div class="chat-container" id="chat-container">
+            <!-- 메시지가 이곳에 추가됩니다 -->
+        </div>
+
+        <div class="input-wrapper">
+            <div class="input-container">
+                <textarea id="user-input" rows="1" placeholder="Message Alpha-no..." oninput="autoResize(this)" onkeydown="handleEnter(event)"></textarea>
+                <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled>
+                    <svg viewBox="0 0 24 24"><path d="M4 12l16 0m-7-7l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ALPHANO_RESPONSES = [
+            "알빠노", "알빠임?", "알빠?", "그래서 어쩌라고", "내 알 바 아님",
+            "흠... 알빠노", "그걸 왜 나한테 물어봄?", "알.빠.노.", 
+            "어쩔티비", "알아서 하셈;;", "제가요? 왜요?", 
+            "심층 데이터 분석 결과: 제 알 바가 아닙니다.", "ㅇㅃㄴ"
+        ];
+
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        let chatHistory = [];
+        let isGenerating = false;
+
+        // 화면 전환
+        function startChat() {
+            document.getElementById('intro-page').style.display = 'none';
+            document.getElementById('chat-page').style.display = 'flex';
+            loadHistory();
+        }
+
+        // 텍스트 영역 자동 크기 조절 & 버튼 활성화 로직
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = (el.scrollHeight) + 'px';
+            
+            if(el.value.trim().length > 0) {
+                sendBtn.classList.add('active');
+                sendBtn.disabled = false;
+            } else {
+                sendBtn.classList.remove('active');
+                sendBtn.disabled = true;
+            }
+        }
+
+        // 엔터 처리 (Shift+Enter는 줄바꿈, 그냥 Enter는 전송)
+        function handleEnter(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!isGenerating && userInput.value.trim().length > 0) {
+                    sendMessage();
+                }
+            }
+        }
+
+        function loadHistory() {
+            const saved = localStorage.getItem('alphano_history');
+            if (saved) {
+                chatHistory = JSON.parse(saved);
+                chatHistory.forEach(msg => renderMessageInstant(msg.role, msg.text));
+            } else {
+                renderMessageInstant('ai', '어떻게 도와드릴까요?');
+            }
+        }
+
+        function saveHistory() {
+            localStorage.setItem('alphano_history', JSON.stringify(chatHistory));
+        }
+
+        function clearHistory() {
+            if(confirm("대화 기록을 지우시겠습니까?")) {
+                localStorage.removeItem('alphano_history');
+                chatContainer.innerHTML = '';
+                chatHistory = [];
+                renderMessageInstant('ai', '새로운 대화를 시작합니다.');
+            }
+        }
+
+        // 기록 불러올 때 즉시 렌더링
+        function renderMessageInstant(role, text) {
+            const row = document.createElement('div');
+            row.className = `message-row ${role}`;
+            
+            if (role === 'ai') {
+                row.innerHTML = `
+                    <div class="ai-content-wrapper">
+                        <div class="ai-avatar">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg>
+                        </div>
+                        <div class="ai-bubble">${text}</div>
+                    </div>`;
+            } else {
+                row.innerHTML = `<div class="user-bubble">${text}</div>`;
+            }
+            chatContainer.appendChild(row);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // 메시지 전송 및 타이핑 효과 로직
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text || isGenerating) return;
+
+            // 1. 사용자 메시지 출력
+            renderMessageInstant('user', text);
+            chatHistory.push({ role: 'user', text: text });
+            
+            // 입력창 초기화
+            userInput.value = '';
+            userInput.style.height = 'auto';
+            sendBtn.classList.remove('active');
+            sendBtn.disabled = true;
+            isGenerating = true;
+
+            // 2. AI 응답 준비 (깜빡이는 커서)
+            const row = document.createElement('div');
+            row.className = `message-row ai`;
+            row.innerHTML = `
+                <div class="ai-content-wrapper">
+                    <div class="ai-avatar">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg>
+                    </div>
+                    <div class="ai-bubble" id="current-generation"><span class="cursor"></span></div>
+                </div>`;
+            chatContainer.appendChild(row);
+            scrollToBottom();
+
+            // 3. 진짜 AI 같은 딜레이 후 실시간 타이핑 효과
+            const thinkingTime = Math.floor(Math.random() * 1500) + 1000; // 1~2.5초 생각
+            
+            setTimeout(() => {
+                const randomAnswer = ALPHANO_RESPONSES[Math.floor(Math.random() * ALPHANO_RESPONSES.length)];
+                const bubble = document.getElementById('current-generation');
+                bubble.innerHTML = ''; // 커서 제거
+                
+                let i = 0;
+                // 한 글자씩 출력 (타이핑 효과)
+                const typingInterval = setInterval(() => {
+                    bubble.textContent += randomAnswer.charAt(i);
+                    i++;
+                    scrollToBottom();
+
+                    if (i >= randomAnswer.length) {
+                        clearInterval(typingInterval);
+                        // 타이핑 완료 후 기록 저장 및 상태 해제
+                        chatHistory.push({ role: 'ai', text: randomAnswer });
+                        saveHistory();
+                        bubble.removeAttribute('id');
+                        isGenerating = false;
+                        userInput.focus();
+                    }
+                }, 50); // 글자당 50ms (실제 챗봇이 생성되는 속도와 유사)
+
+            }, thinkingTime);
+        }
+    </script>
+</body>
+</html>
